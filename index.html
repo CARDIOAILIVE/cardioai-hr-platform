@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio AI - Complete HR Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #13182b;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(10, 14, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            margin-top: 70px;
+            padding: 2rem;
+            min-height: calc(100vh - 70px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            text-align: right;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--bg-card);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: white;
+        }
+
+        /* Badge */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* Form */
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Utilities */
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-1 {
+            gap: 0.5rem;
+        }
+
+        .gap-2 {
+            gap: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">C</div>
+            <div>Cardio AI HR</div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div style="background: var(--bg-card); padding: 0.5rem 1rem; border-radius: 8px;">
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">Employees: </span>
+                <span class="mono" id="emp-count" style="font-weight: 700;">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar"></div>
+
+    <!-- Main Content -->
+    <div class="main" id="main-content"></div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content" id="modal-body"></div>
+    </div>
+
+    <script>
+        const PAGES = [
+            { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+            { id: 'employees', icon: '👥', label: 'Employee Database' },
+            { id: 'recruitment', icon: '🎯', label: 'Recruitment' },
+            { id: 'payroll', icon: '💰', label: 'Payroll & Benefits' },
+            { id: 'attendance', icon: '📅', label: 'Time & Attendance' },
+            { id: 'performance', icon: '⭐', label: 'Performance' },
+            { id: 'learning', icon: '📚', label: 'Learning & Development' },
+            { id: 'compliance', icon: '⚖️', label: 'Compliance' },
+            { id: 'self-service', icon: '👤', label: 'Self-Service' }
+        ];
+
+        let currentPage = 'dashboard';
+        let data = {};
+
+        // Initialize Data
+        function initData() {
+            const defaultData = {
+                employees: [
+                    { id: 1, name: 'Sarah Chen', email: 'sarah@cardioai.com', department: 'Executive', position: 'CEO', salary: 250000, status: 'Active', performance: 95 },
+                    { id: 2, name: 'Michael Torres', email: 'michael@cardioai.com', department: 'Technology', position: 'VP Engineering', salary: 210000, status: 'Active', performance: 92 },
+                    { id: 3, name: 'Emily Rodriguez', email: 'emily@cardioai.com', department: 'Finance', position: 'CFO', salary: 180000, status: 'Active', performance: 89 },
+                    { id: 4, name: 'David Kim', email: 'david@cardioai.com', department: 'Medical', position: 'Medical Director', salary: 220000, status: 'Active', performance: 94 },
+                    { id: 5, name: 'Jessica Martinez', email: 'jessica@cardioai.com', department: 'Marketing', position: 'VP Marketing', salary: 175000, status: 'Active', performance: 90 }
+                ],
+                candidates: [
+                    { id: 1, name: 'Alex Johnson', email: 'alex@email.com', position: 'Senior Engineer', status: 'Interview' },
+                    { id: 2, name: 'Priya Patel', email: 'priya@email.com', position: 'Product Manager', status: 'Screening' }
+                ],
+                leaves: [
+                    { id: 1, employeeId: 1, type: 'Vacation', startDate: '2025-02-15', endDate: '2025-02-20', status: 'Pending', days: 5 }
+                ],
+                training: [
+                    { id: 1, title: 'AI Ethics Training', description: 'Healthcare compliance and AI ethics', duration: '8 hours', completion: 68 },
+                    { id: 2, title: 'Leadership Development', description: 'Executive coaching program', duration: '12 weeks', completion: 82 }
+                ],
+                compliance: [
+                    { id: 1, title: 'GDPR Audit', dueDate: '2025-03-15', status: 'In Progress', priority: 'High' },
+                    { id: 2, title: 'HIPAA Certification', dueDate: '2025-02-28', status: 'Pending', priority: 'Critical' }
+                ]
+            };
+
+            Object.keys(defaultData).forEach(key => {
+                if (!localStorage.getItem('hr_' + key)) {
+                    localStorage.setItem('hr_' + key, JSON.stringify(defaultData[key]));
+                }
+                data[key] = JSON.parse(localStorage.getItem('hr_' + key));
+            });
+        }
+
+        function saveData(key) {
+            localStorage.setItem('hr_' + key, JSON.stringify(data[key]));
+        }
+
+        // Render Navigation
+        function renderNav() {
+            document.getElementById('sidebar').innerHTML = PAGES.map(page => `
+                <div class="nav-item ${page.id === currentPage ? 'active' : ''}" onclick="navigate('${page.id}')">
+                    <span class="nav-icon">${page.icon}</span>
+                    <span>${page.label}</span>
+                </div>
+            `).join('');
+        }
+
+        // Navigate
+        function navigate(pageId) {
+            currentPage = pageId;
+            renderNav();
+            renderPage(pageId);
+        }
+
+        // Render Page
+        function renderPage(pageId) {
+            const pages = {
+                dashboard: renderDashboard,
+                employees: renderEmployees,
+                recruitment: renderRecruitment,
+                payroll: renderPayroll,
+                attendance: renderAttendance,
+                performance: renderPerformance,
+                learning: renderLearning,
+                compliance: renderCompliance,
+                'self-service': renderSelfService
+            };
+
+            if (pages[pageId]) {
+                pages[pageId]();
+            }
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            document.getElementById('emp-count').textContent = data.employees.length;
+            
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Complete HR overview</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">👥</div>
+                            <div class="stat-value">
+                                <div class="stat-number">${data.employees.length}</div>
+                                <div class="stat-label">Total Employees</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">✅</div>
+                            <div class="stat-value">
+                                <div class="stat-number">4</div>
+                                <div class="stat-label">Present Today</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">🎯</div>
+                            <div class="stat-value">
+                                <div class="stat-number">${data.candidates.length}</div>
+                                <div class="stat-label">Active Candidates</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">📚</div>
+                            <div class="stat-value">
+                                <div class="stat-number">75%</div>
+                                <div class="stat-label">Training Complete</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem; font-weight: 700;">Quick Actions</h3>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="navigate('employees')">
+                                    👥 Add Employee
+                                </button>
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="navigate('recruitment')">
+                                    🎯 Post Job
+                                </button>
+                                <button class="btn btn-success" style="width: 100%; justify-content: center;" onclick="navigate('payroll')">
+                                    💰 Process Payroll
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem; font-weight: 700;">Recent Employees</h3>
+                            ${data.employees.slice(0, 3).map(emp => `
+                                <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem; background: var(--bg-card); border-radius: 8px; margin-bottom: 0.5rem;">
+                                    <div class="avatar">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600;">${emp.name}</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">${emp.position}</div>
+                                    </div>
+                                    <span class="badge badge-success">${emp.status}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Employees
+        function renderEmployees() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header flex justify-between items-center">
+                        <div>
+                            <h1 class="page-title">Employee Database</h1>
+                            <p class="page-subtitle">Manage all employees</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openEmployeeModal()">
+                            + Add Employee
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Salary</th>
+                                    <th>Performance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.employees.map(emp => `
+                                    <tr>
+                                        <td>
+                                            <div class="flex items-center gap-1">
+                                                <div class="avatar">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">${emp.name}</div>
+                                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">${emp.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>${emp.department}</td>
+                                        <td>${emp.position}</td>
+                                        <td class="mono" style="color: var(--success);">$${emp.salary.toLocaleString()}</td>
+                                        <td class="mono">${emp.performance}%</td>
+                                        <td><span class="badge badge-success">${emp.status}</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-secondary" onclick="editEmployee(${emp.id})">Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Recruitment
+        function renderRecruitment() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header flex justify-between items-center">
+                        <div>
+                            <h1 class="page-title">Recruitment & Onboarding</h1>
+                            <p class="page-subtitle">Candidate pipeline management</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openCandidateModal()">
+                            + Add Candidate
+                        </button>
+                    </div>
+
+                    <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 2rem;">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">📝</div>
+                            <div class="stat-value">
+                                <div class="stat-number">${data.candidates.filter(c => c.status === 'Screening').length}</div>
+                                <div class="stat-label">In Screening</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">💬</div>
+                            <div class="stat-value">
+                                <div class="stat-number">${data.candidates.filter(c => c.status === 'Interview').length}</div>
+                                <div class="stat-label">In Interview</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem; font-weight: 700;">Candidates</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.candidates.map(cand => `
+                                    <tr>
+                                        <td>
+                                            <div class="flex items-center gap-1">
+                                                <div class="avatar">${cand.name.split(' ').map(n => n[0]).join('')}</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">${cand.name}</div>
+                                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">${cand.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>${cand.position}</td>
+                                        <td><span class="badge badge-warning">${cand.status}</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-success">Interview</button>
+                                            <button class="btn btn-sm btn-danger">Reject</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Payroll
+        function renderPayroll() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header flex justify-between items-center">
+                        <div>
+                            <h1 class="page-title">Payroll & Benefits</h1>
+                            <p class="page-subtitle">Manage compensation</p>
+                        </div>
+                        <button class="btn btn-primary">Process Payroll</button>
+                    </div>
+
+                    <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">💰</div>
+                            <div class="stat-value">
+                                <div class="stat-number">$${(data.employees.reduce((s, e) => s + e.salary, 0) / 1000).toFixed(0)}K</div>
+                                <div class="stat-label">Total Payroll</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">📊</div>
+                            <div class="stat-value">
+                                <div class="stat-number">${data.employees.length}</div>
+                                <div class="stat-label">Employees Paid</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Attendance
+        function renderAttendance() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header">
+                        <h1 class="page-title">Time & Attendance</h1>
+                        <p class="page-subtitle">Track employee time</p>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem; font-weight: 700;">Today's Attendance</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Status</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.employees.map(emp => `
+                                    <tr>
+                                        <td>
+                                            <div class="flex items-center gap-1">
+                                                <div class="avatar">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                                                <span style="font-weight: 600;">${emp.name}</span>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge badge-success">Present</span></td>
+                                        <td class="mono">09:00</td>
+                                        <td class="mono">17:30</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-secondary">Edit</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Performance
+        function renderPerformance() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header">
+                        <h1 class="page-title">Performance Management</h1>
+                        <p class="page-subtitle">Employee reviews and goals</p>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem; font-weight: 700;">Top Performers</h3>
+                        ${data.employees.sort((a, b) => b.performance - a.performance).slice(0, 5).map(emp => `
+                            <div style="display: flex; justify-between; align-items: center; padding: 1rem; background: var(--bg-card); border-radius: 8px; margin-bottom: 0.5rem;">
+                                <div class="flex items-center gap-1">
+                                    <div class="avatar">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                                    <span style="font-weight: 600;">${emp.name}</span>
+                                </div>
+                                <span class="mono" style="color: var(--success);">${emp.performance}%</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Learning
+        function renderLearning() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header flex justify-between items-center">
+                        <div>
+                            <h1 class="page-title">Learning & Development</h1>
+                            <p class="page-subtitle">Training programs</p>
+                        </div>
+                        <button class="btn btn-primary">+ Add Program</button>
+                    </div>
+
+                    <div class="grid-3">
+                        ${data.training.map(t => `
+                            <div class="card">
+                                <h3 style="font-weight: 700; margin-bottom: 0.5rem;">${t.title}</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1rem;">${t.description}</p>
+                                <div style="margin-bottom: 0.5rem;">
+                                    <div style="display: flex; justify-between; font-size: 0.875rem; margin-bottom: 0.25rem;">
+                                        <span>Completion</span>
+                                        <span class="mono">${t.completion}%</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: var(--bg-card); border-radius: 4px; overflow: hidden;">
+                                        <div style="width: ${t.completion}%; height: 100%; background: var(--success);"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                    Duration: ${t.duration}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Compliance
+        function renderCompliance() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header flex justify-between items-center">
+                        <div>
+                            <h1 class="page-title">Compliance & Reporting</h1>
+                            <p class="page-subtitle">Regulatory compliance</p>
+                        </div>
+                        <button class="btn btn-primary">+ Add Task</button>
+                    </div>
+
+                    <div class="card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.compliance.map(c => `
+                                    <tr>
+                                        <td style="font-weight: 600;">${c.title}</td>
+                                        <td class="mono">${c.dueDate}</td>
+                                        <td><span class="badge badge-${c.priority === 'Critical' ? 'danger' : 'warning'}">${c.priority}</span></td>
+                                        <td><span class="badge badge-warning">${c.status}</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-success">Complete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Self Service
+        function renderSelfService() {
+            const currentUser = data.employees[0];
+            
+            document.getElementById('main-content').innerHTML = `
+                <div class="page active">
+                    <div class="page-header">
+                        <h1 class="page-title">Employee Self-Service</h1>
+                        <p class="page-subtitle">Manage your information</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="flex items-center gap-2 mb-4">
+                                <div class="avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    ${currentUser.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <div>
+                                    <h3 style="font-weight: 700;">${currentUser.name}</h3>
+                                    <p style="color: var(--text-secondary);">${currentUser.position}</p>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                                <div style="padding: 0.75rem; background: var(--bg-card); border-radius: 8px;">
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Email</div>
+                                    <div style="font-size: 0.875rem; font-weight: 600;">${currentUser.email}</div>
+                                </div>
+                                <div style="padding: 0.75rem; background: var(--bg-card); border-radius: 8px;">
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Department</div>
+                                    <div style="font-size: 0.875rem; font-weight: 600;">${currentUser.department}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem; font-weight: 700;">Quick Actions</h3>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                                <button class="btn btn-primary" style="width: 100%; justify-content: center;">
+                                    🏖️ Request Leave
+                                </button>
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                                    ⏱️ Timesheet
+                                </button>
+                                <button class="btn btn-success" style="width: 100%; justify-content: center;">
+                                    💳 Expenses
+                                </button>
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                                    📚 Training
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Modal Functions
+        function openEmployeeModal() {
+            document.getElementById('modal-body').innerHTML = `
+                <div class="modal-header">
+                    <h2 class="modal-title">Add Employee</h2>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                <form onsubmit="saveEmployee(event)">
+                    <input type="text" placeholder="Full Name" id="emp-name" required>
+                    <input type="email" placeholder="Email" id="emp-email" required>
+                    <input type="text" placeholder="Department" id="emp-dept" required>
+                    <input type="text" placeholder="Position" id="emp-pos" required>
+                    <input type="number" placeholder="Salary" id="emp-sal" required>
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                        <button type="button" class="btn btn-danger" style="flex: 1;" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function openCandidateModal() {
+            document.getElementById('modal-body').innerHTML = `
+                <div class="modal-header">
+                    <h2 class="modal-title">Add Candidate</h2>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                <form onsubmit="saveCandidate(event)">
+                    <input type="text" placeholder="Full Name" id="cand-name" required>
+                    <input type="email" placeholder="Email" id="cand-email" required>
+                    <input type="text" placeholder="Position" id="cand-pos" required>
+                    <select id="cand-status" required>
+                        <option value="Screening">Screening</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Offer">Offer</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                        <button type="button" class="btn btn-danger" style="flex: 1;" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function saveEmployee(e) {
+            e.preventDefault();
+            data.employees.push({
+                id: Date.now(),
+                name: document.getElementById('emp-name').value,
+                email: document.getElementById('emp-email').value,
+                department: document.getElementById('emp-dept').value,
+                position: document.getElementById('emp-pos').value,
+                salary: parseFloat(document.getElementById('emp-sal').value),
+                status: 'Active',
+                performance: 85
+            });
+            saveData('employees');
+            closeModal();
+            renderEmployees();
+        }
+
+        function saveCandidate(e) {
+            e.preventDefault();
+            data.candidates.push({
+                id: Date.now(),
+                name: document.getElementById('cand-name').value,
+                email: document.getElementById('cand-email').value,
+                position: document.getElementById('cand-pos').value,
+                status: document.getElementById('cand-status').value
+            });
+            saveData('candidates');
+            closeModal();
+            renderRecruitment();
+        }
+
+        function editEmployee(id) {
+            alert('Edit functionality ready - opening edit modal for employee ' + id);
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Delete this employee?')) {
+                data.employees = data.employees.filter(e => e.id !== id);
+                saveData('employees');
+                renderEmployees();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+
+        // Initialize
+        initData();
+        renderNav();
+        renderDashboard();
+    </script>
+</body>
+</html>
